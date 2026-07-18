@@ -5,7 +5,7 @@ const createRole = async(req,res)=>{
 
     try{
 
-        const savedRole = await roleSchema.create(req.body)
+        const savedRole = await roleSchema.create(req.body || {})
         //if else
         res.status(201).json({
             message:"role created",
@@ -13,9 +13,10 @@ const createRole = async(req,res)=>{
         })    
 
     }catch(err){
+        console.error("Error in createRole:", err);
         res.status(500).json({
             message:"error while creating role",
-            err:err
+            error:err.message || err
         })
     }
 
@@ -35,8 +36,10 @@ const getAllRoles = async(req,res)=>{
             })
 
     }catch(err){
+        console.error("Error in getAllRoles:", err);
         res.status(500).json({
-            err:err
+            message: "Internal Server Error",
+            error:err.message || err
         })
     }
 }

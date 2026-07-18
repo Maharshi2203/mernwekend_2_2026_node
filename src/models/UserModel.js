@@ -13,7 +13,9 @@ const userSchema = new Schema({
     },
     email:{
         type:String,
-        unique:true
+        unique:true,
+        required:true,
+        sparse:true
     },
     password:{
         type:String

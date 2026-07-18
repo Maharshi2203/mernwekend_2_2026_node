@@ -59,17 +59,49 @@ const addUser = async (req, res) => {
     // console.log("file object...",profilepic)
     //req.file v-->if you have applied multer middleware in routes...
     //const savedUser = await userSchema.create(req.body);
-    const savedUser = await userSchema.create({...req.body,profilePic:req.file.path});
-    await mailsend(req.body.email,"WELCOME MAIL",`hi ${req.body.name} welcome to portal`)
+    const body = req.body || {};
+    if (body.hobbies) {
+      if (typeof body.hobbies === "string") {
+        body.hobbies = body.hobbies.split(",").map(h => h.trim());
+      } else if (Array.isArray(body.hobbies) && body.hobbies.length === 1 && typeof body.hobbies[0] === "string" && body.hobbies[0].includes(",")) {
+        body.hobbies = body.hobbies[0].split(",").map(h => h.trim());
+      }
+    }
+    const profilePicPath = req.file ? req.file.path.replace(/\\/g, "/") : undefined;
+    const savedUser = await userSchema.create({...body,profilePic:profilePicPath});
+    
+    if (body.email) {
+      try {
+        await mailsend(body.email,"WELCOME MAIL",`hi ${body.name || ""} welcome to portal`);
+      } catch (mailErr) {
+        console.error("Error sending welcome email:", mailErr);
+      }
+    }
 
-    console.log("req.body", req.body);
+    console.log("req.body", body);
     res.status(201).json({
-      message: "user adde",
+      message: "user added",
       data: savedUser,
     });
   } catch (err) {
+    console.error("Error in addUser:", err);
+    if (err.name === "ValidationError") {
+      const messages = Object.values(err.errors).map(e => e.message);
+      return res.status(400).json({
+        message: "Validation Error",
+        error: messages,
+      });
+    }
+    if (err.code === 11000) {
+      const duplicateField = Object.keys(err.keyValue || {})[0] || "field";
+      return res.status(400).json({
+        message: `${duplicateField.charAt(0).toUpperCase() + duplicateField.slice(1)} already exists`,
+        error: "DuplicateKeyError",
+      });
+    }
     res.status(500).json({
-      err: err,
+      message: "Internal Server Error",
+      error: err.message || err,
     });
   }
 };
@@ -94,8 +126,10 @@ const deleteUser = async (req, res) => {
       });
     }
   } catch (err) {
+    console.error("Error in deleteUser:", err);
     res.status(500).json({
-      err: err,
+      message: "Internal Server Error",
+      error: err.message || err,
     });
   }
 };
@@ -106,7 +140,15 @@ const updateUser = async (req, res) => {
   //new data -->req.body
   try {
     const id = req.params.id;
-    const updatedUser = await userSchema.findByIdAndUpdate(id, req.body,{new:true});
+    const body = req.body || {};
+    if (body.hobbies) {
+      if (typeof body.hobbies === "string") {
+        body.hobbies = body.hobbies.split(",").map(h => h.trim());
+      } else if (Array.isArray(body.hobbies) && body.hobbies.length === 1 && typeof body.hobbies[0] === "string" && body.hobbies[0].includes(",")) {
+        body.hobbies = body.hobbies[0].split(",").map(h => h.trim());
+      }
+    }
+    const updatedUser = await userSchema.findByIdAndUpdate(id, body,{new:true});
     if (updatedUser) {
       res.status(200).json({
         message: "user updated",
@@ -118,8 +160,24 @@ const updateUser = async (req, res) => {
       });
     }
   } catch (err) {
+    console.error("Error in updateUser:", err);
+    if (err.name === "ValidationError") {
+      const messages = Object.values(err.errors).map(e => e.message);
+      return res.status(400).json({
+        message: "Validation Error",
+        error: messages,
+      });
+    }
+    if (err.code === 11000) {
+      const duplicateField = Object.keys(err.keyValue || {})[0] || "field";
+      return res.status(400).json({
+        message: `${duplicateField.charAt(0).toUpperCase() + duplicateField.slice(1)} already exists`,
+        error: "DuplicateKeyError",
+      });
+    }
     res.status(500).json({
-      err: err,
+      message: "Internal Server Error",
+      error: err.message || err,
     });
   }
 };

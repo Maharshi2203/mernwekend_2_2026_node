@@ -66,7 +66,7 @@ const addUser = async (req, res) => {
     //cloudinaryres.secure_url --> variable url -->image..db
     const plainPassword = req.body.password;
     const savedPassword = bcrypt.hashSync(plainPassword,10)
-    const savedUser = await userSchema.create({...req.body,profilePic:cloudinaryres.secure_url});
+    const savedUser = await userSchema.create({...req.body,password:savedPassword,profilePic:cloudinaryres.secure_url});
 
     await mailsend(req.body.email,"WELCOME MAIL",`hi ${req.body.name} welcome to portal`)
 
@@ -131,6 +131,39 @@ const updateUser = async (req, res) => {
     });
   }
 };
+const loginUser = async(req,res)=>{
+  try{
+    const foundUserFromEmail = await userSchema.findOne({email:req.body.email})
+    if(foundUserFromEmail){
+      if(bcrypt.compareSync(req.body.password,foundUserFromEmail.password)){
+        res.status(200).json({
+          message:"login Success",
+          data:foundUserFromEmail
+        })
+      }
+      else{
+          res.status(401).json({
+            message:"invalid cred"
+          })
+
+    }
+  
+  }
+  else{
+        res.status(404).json({
+          message:"email not found register first"
+        })
+      }
+    }
+  catch(err){
+
+      res.status(500).json({
+        err:err
+      })
+    }
+
+
+}
 
 //params.id
 //req.body -->hobby
@@ -151,5 +184,8 @@ module.exports = {
   searchUserByName,
   addUser,
   deleteUser,
-  updateUser
+  updateUser,
+  loginUser
 };
+
+

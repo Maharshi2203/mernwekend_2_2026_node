@@ -16,4 +16,5 @@ router.get("/userbyname",userController.searchUserByName)
 router.post("/user",upload.single("profilepic"),userController.addUser)
 router.delete("/user/:id",userController.deleteUser)
 router.put("/user/:id",userController.updateUser)
+router.post("/user/login",userController.loginUser)
 module.exports = router

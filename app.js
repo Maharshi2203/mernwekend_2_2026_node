@@ -7,6 +7,17 @@ const dbConnection = require("./src/utils/DBConnection")
 dbConnection() //call
 app.use(express.json()) //applying global middleware to accept json data in req.body..
 
+app.use((err, req, res, next) => {
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({
+      message: "Invalid JSON body",
+      error: err.message,
+      hint: "In Postman use Body > raw > JSON and send valid JSON, or use form-data when uploading profilepic."
+    })
+  }
+  next(err)
+})
+
 //routes require
 //localhost:3000/users
 const userRoutes = require("./src/routes/UserRoutes")

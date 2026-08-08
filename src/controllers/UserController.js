@@ -1,4 +1,4 @@
-//functions
+
 const userSchema = require("../models/UserModel");
 const mongoose = require("mongoose");
 const mailsend = require("../utils/MailUtil")
@@ -6,25 +6,21 @@ const uploadToCloudinary = require("../utils/CloudinaryUtil")
 const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
 require("dotenv").config()
-//userScham == db.users
+
 const getUsers = async (req, res) => {
-  //db-->
-  //join..
-  //const users = await userSchema.find(); //[]
-  //roleId --> check userModel and apply columnName not ref name
-  //const users = await userSchema.find().populate("roleId"); //[] 
-  const users = await userSchema.find().populate("roleId","name"); //[] 
+
+  const users = await userSchema.find().populate("roleId","name");
   res.json({
     message: "user api called..",
     data: users,
   });
 };
 const getUserById = async (req, res) => {
-  //id -->params.
+
   const id = req.params.id;
   console.log(id);
-  //const foundUser = await userSchema.find({_id:new mongoose.Types.ObjectId(id)}) // [{}]
-  const foundUser = await userSchema.findById(id); //{}
+
+  const foundUser = await userSchema.findById(id);
   if (foundUser) {
     res.json({
       message: "user found",
@@ -38,36 +34,24 @@ const getUserById = async (req, res) => {
 };
 
 const searchUserByName = async (req, res) => {
-  //req.query
+
   const name = req.query.name;
-  //console.log(name)
-  const foundUsers = await userSchema.find({ name: name }); //[]-->blank
+
+  const foundUsers = await userSchema.find({ name: name });
   res.json({
     message: `user found with name ${name}`,
     data: foundUsers,
   });
 };
 
-//req.params :id
-//req.query ???
-//POST -{object} ---> req.body
 const addUser = async (req, res) => {
-  //db.users.insertOne({})
-  //db.users == userSchema
-  //userSchema.insertOne({name:"amir",,,,})
-  //userSchema.insertOne(req.body)
-  //insertOne -->replacement -->create()
-  //{}req.body { name: 'amit', age: 23, email: 'amit@gmail.com', password: 'amit123' }
+
   try {
-    // const profilepic = req.file;
-    // console.log("file object...",profilepic)
-    //req.file v-->if you have applied multer middleware in routes...
-    //const savedUser = await userSchema.create(req.body);
-    //const savedUser = await userSchema.create({...req.body,profilePic:req.file.path});
+
     let profilePic;
     if (req.file) {
       const cloudinaryres = await uploadToCloudinary(req.file.path)
-      //cloudinaryres.secure_url --> variable url -->image..db
+
       profilePic = cloudinaryres.secure_url
     }
 
@@ -96,13 +80,10 @@ const addUser = async (req, res) => {
 };
 
 const deleteUser = async (req, res) => {
-  //db.users.removeOne({_id:"lahsaljsaipsajsa"})
-  //id req.params
-  //userSchema.removeOne({_id:Objectid(req.params.id)})
 
   const id = req.params.id;
   try {
-    //const deletedUser = await userSchema.deleteOne({name:"amtit"})
+
     const deletedUser = await userSchema.findByIdAndDelete(id);
     console.log("deleted user..", deletedUser);
     if (deletedUser) {
@@ -122,9 +103,7 @@ const deleteUser = async (req, res) => {
 };
 
 const updateUser = async (req, res) => {
-  //db.users.updateOne({$set:{name:"",age:""},{id:"aksjasnjsa"})
-  //id -->req.params
-  //new data -->req.body
+
   try {
     const id = req.params.id;
     const updatedUser = await userSchema.findByIdAndUpdate(id, req.body,{new:true});
@@ -191,18 +170,6 @@ res.status(200).json({
 
   }
 };
-//params.id
-//req.body -->hobby
-//$push
-///check -->hobby already exist.
-
-
-//params.id
-//req.body -->hobby
-//$pull
-///check -->hobby already exist.
-
-
 
 module.exports = {
   getUsers,
@@ -213,5 +180,4 @@ module.exports = {
   updateUser,
   loginUser
 };
-
 

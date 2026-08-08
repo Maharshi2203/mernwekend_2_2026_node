@@ -1,7 +1,7 @@
 const zodMiddleware = (schema)=>(req,res,next)=>{
 
     try{
-        schema.parse(req.body) //if both match
+        schema.parse(req.body)
         next()
     }
     catch(err){

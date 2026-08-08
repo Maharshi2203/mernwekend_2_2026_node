@@ -1,10 +1,8 @@
 const mongoose = require("mongoose")
 
 
-//udf
 const dbConnection = ()=>{
 
-    //127.0.0.1 -->localhost
     const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/node_weekend_2_2026"
 
     mongoose.connect(mongoUri).then(()=>{

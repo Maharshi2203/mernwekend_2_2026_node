@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Test Console & Hardening Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --border: rgba(255, 255, 255, 0.08);
+      --primary: #4f46e5;
+      --primary-glow: rgba(79, 70, 229, 0.4);
+      --accent: #06b6d4;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font-main: 'Plus Jakarta Sans', sans-serif;
+      --font-display: 'Outfit', sans-serif;
+      --font-code: 'Fira Code', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      transition: all 0.2s ease;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(79, 70, 229, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 40%);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: var(--font-main);
+      min-height: 100vh;
+      padding: 2rem;
+      line-height: 1.5;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+    }
+
+    .brand h1 {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #a5b4fc 0%, #6366f1 50%, #06b6d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.05em;
+    }
+
+    .brand p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    .server-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--success);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.6; }
+      50% { transform: scale(1.2); opacity: 1; }
+      100% { transform: scale(0.9); opacity: 0.6; }
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      margin-bottom: 2rem;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: #fff;
+    }
+
+    .card-title svg {
+      width: 24px;
+      height: 24px;
+      color: var(--accent);
+    }
+
+    /* Quick Login Panel */
+    .quick-roles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .role-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .role-btn:hover {
+      background: rgba(79, 70, 229, 0.15);
+      border-color: var(--primary);
+      box-shadow: 0 0 15px var(--primary-glow);
+      transform: translateY(-2px);
+    }
+
+    .role-btn.active {
+      background: rgba(79, 70, 229, 0.3);
+      border-color: var(--primary);
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    .role-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .role-badge.admin { background: rgba(239, 68, 68, 0.2); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .role-badge.manager { background: rgba(245, 158, 11, 0.2); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .role-badge.user { background: rgba(6, 182, 212, 0.2); color: var(--accent); border: 1px solid rgba(6, 182, 212, 0.3); }
+
+    .role-email {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Active Token Bar */
+    .token-bar {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 10px;
+      padding: 1rem;
+      border: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .token-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .token-status-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .token-status-value {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .token-clear-btn {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 0.3rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .token-clear-btn:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .form-control, select, textarea {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: #fff;
+      font-family: var(--font-main);
+      font-size: 0.95rem;
+    }
+
+    .form-control:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    .endpoint-option {
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+    }
+
+    .endpoint-badge {
+      font-family: var(--font-code);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      margin-right: 0.5rem;
+    }
+
+    .endpoint-badge.GET { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .endpoint-badge.POST { background: rgba(79, 70, 229, 0.15); color: var(--primary); }
+    .endpoint-badge.PUT { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+    .endpoint-badge.DELETE { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+    .endpoint-badge.PATCH { background: rgba(6, 182, 212, 0.15); color: var(--accent); }
+
+    /* Button styles */
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 14px 0 var(--primary-glow);
+    }
+
+    .btn:hover {
+      background: #4338ca;
+      transform: translateY(-1px);
+    }
+
+    .btn-send {
+      width: 100%;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    /* Response Panel */
+    .response-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .response-status {
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .response-status.success { color: var(--success); }
+    .response-status.error { color: var(--danger); }
+    .response-status.warning { color: var(--warning); }
+
+    .response-time {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .code-viewer {
+      background: #040711;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      max-height: 480px;
+      overflow-y: auto;
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+      color: #38bdf8;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* Interactive Automation Test Suite */
+    .test-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .test-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .test-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .test-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .test-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .test-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .test-status.pending { color: var(--text-muted); }
+    .test-status.running { color: var(--accent); }
+    .test-status.passed { color: var(--success); }
+    .test-status.failed { color: var(--danger); }
+
+    .test-status svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .automation-actions {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Keytar notice banner */
+    .banner {
+      background: linear-gradient(90deg, rgba(79, 70, 229, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%);
+      border: 1px solid rgba(79, 70, 229, 0.3);
+      padding: 1.25rem;
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .banner-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .banner-content h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .banner-content p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .banner-content a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .banner-content a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Hardening Control Center</h1>
+      <p>MERN Weekend 2026 JWT Authentication & Role-Based Authorization Portal</p>
+    </div>
+    <div class="server-status">
+      <span class="status-dot"></span>
+      <span>API Server Live (Port 3000)</span>
+    </div>
+  </header>
+
+  <!-- Banner for Postman issue -->
+  <div class="banner">
+    <div class="banner-icon">⚡</div>
+    <div class="banner-content">
+      <h4>Postman Error resolved!</h4>
+      <p>Since your native desktop Postman app was crashing internally with <code>keytar.node not found</code>, we built this fully-functional <strong>Interactive Control Center</strong>. You can test every route, login, and verify authorization matrices directly from this screen in real time.</p>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+
+    <!-- LEFT COLUMN: Request Builder & Credentials -->
+    <div>
+      
+      <!-- Card 1: Credentials & Auth State -->
+      <div class="card">
+        <h3 class="card-title">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+          Quick Credentials & Auth Status
+        </h3>
+        
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Click any role button below to automatically execute a login request and assign the resulting Bearer token to your testing session.
+        </p>
+
+        <div class="quick-roles">
+          <div class="role-btn" onclick="quickLogin('admin')">
+            <span class="role-badge admin">Admin</span>
+            <span class="role-email">adminuser@yopmail.com</span>
+          </div>
+          <div class="role-btn" onclick="quickLogin('manager')">
+            <span class="role-badge manager">Manager</span>
+            <span class="role-email">manageruser@yopmail.com</span>
+          </div>
+          <div class="role-btn" onclick="quickLogin('user')">
+            <span class="role-badge user">Regular User</span>
+            <span class="role-email">maharshi2203@gmail.com</span>
+          </div>
+        </div>
+
+        <div class="token-bar">
+          <div class="token-info">
+            <span class="token-status-label">Active Testing Token</span>
+            <span class="token-status-value" id="activeTokenLabel">
+              <span style="color: var(--danger)">●</span> No Token Loaded
+            </span>
+          </div>
+          <button class="token-clear-btn" onclick="clearToken()">Clear Session</button>
+        </div>
+      </div>
+
+      <!-- Card 2: Interactive Request Builder -->
+      <div class="card">
+        <h3 class="card-title">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+          Request Builder
+        </h3>
+
+        <div class="form-group">
+          <label for="endpointSelect">Select API Endpoint</label>
+          <select id="endpointSelect" onchange="onEndpointChange()">
+            <option value="LOGIN" class="endpoint-option">POST /user/login — Authenticate & get token</option>
+            <option value="PROFILE" class="endpoint-option">GET /user/profile — Get own profile (Any role)</option>
+            <option value="USERS" class="endpoint-option">GET /users — List all users (Admin only)</option>
+            <option value="GET_BY_ID" class="endpoint-option">GET /user/:id — Find user by ID (Manager/Admin)</option>
+            <option value="GET_BY_NAME" class="endpoint-option">GET /userbyname?name=... — Find user by name (Manager/Admin)</option>
+            <option value="ADD_USER" class="endpoint-option">POST /user — Add new user (Admin only)</option>
+            <option value="UPDATE_USER" class="endpoint-option">PUT /user/:id — Update user data (Admin only)</option>
+            <option value="DELETE_USER" class="endpoint-option">DELETE /user/:id — Delete user (Admin only)</option>
+            <option value="PATCH_ROLE" class="endpoint-option">PATCH /user/:id/role — Change user role (Admin only)</option>
+            <option value="GET_ROLES" class="endpoint-option">GET /role/get — List all roles (Manager/Admin)</option>
+            <option value="CREATE_ROLE" class="endpoint-option">POST /role/create — Create new role (Admin only)</option>
+          </select>
+        </div>
+
+        <div id="dynamicInputs">
+          <!-- Inputs will be populated here by JavaScript -->
+        </div>
+
+        <button class="btn btn-send" onclick="sendCustomRequest()">
+          <span>Execute API Request</span>
+          <svg style="width:18px;height:18px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: Console Response & Automated Verification -->
+    <div>
+      
+      <!-- Card 3: Response Viewer -->
+      <div class="card">
+        <div class="response-header">
+          <h3 class="card-title" style="margin-bottom:0;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+            Console Response
+          </h3>
+          <div class="response-status" id="responseStatus">—</div>
+        </div>
+
+        <div class="code-viewer" id="jsonResponse">
+Select an endpoint and execute a request to view the response payload...
+        </div>
+      </div>
+
+      <!-- Card 4: Automated Security Verification Matrix -->
+      <div class="card">
+        <h3 class="card-title">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+          Automated Security Test Suite
+        </h3>
+        
+        <div class="automation-actions">
+          <button class="btn" onclick="runSecurityTestSuite()">Run Verification Suite</button>
+          <button class="btn btn-secondary" onclick="resetSecurityTestSuite()">Reset Suite</button>
+        </div>
+
+        <div class="test-list">
+          <!-- Test items -->
+          <div class="test-item">
+            <div class="test-meta">
+              <span class="test-name">1. No Token Access</span>
+              <span class="test-desc">Checks if GET /users rejects requests without authorization headers</span>
+            </div>
+            <div class="test-status pending" id="test1Status">
+              <span>Pending</span>
+            </div>
+          </div>
+
+          <div class="test-item">
+            <div class="test-meta">
+              <span class="test-name">2. Invalid Token Signature</span>
+              <span class="test-desc">Checks if GET /users rejects requests with dummy tokens</span>
+            </div>
+            <div class="test-status pending" id="test2Status">
+              <span>Pending</span>
+            </div>
+          </div>
+
+          <div class="test-item">
+            <div class="test-meta">
+              <span class="test-name">3. User Role Separation</span>
+              <span class="test-desc">Verifies regular user token gets a 403 on Admin-only GET /users</span>
+            </div>
+            <div class="test-status pending" id="test3Status">
+              <span>Pending</span>
+            </div>
+          </div>
+
+          <div class="test-item">
+            <div class="test-meta">
+              <span class="test-name">4. Manager Role Separation</span>
+              <span class="test-desc">Verifies manager token gets a 403 on Admin-only GET /users</span>
+            </div>
+            <div class="test-status pending" id="test4Status">
+              <span>Pending</span>
+            </div>
+          </div>
+
+          <div class="test-item">
+            <div class="test-meta">
+              <span class="test-name">5. Manager Scoped Reading</span>
+              <span class="test-desc">Confirms manager token successfully views users via GET /user/:id</span>
+            </div>
+            <div class="test-status pending" id="test5Status">
+              <span>Pending</span>
+            </div>
+          </div>
+
+          <div class="test-item">
+            <div class="test-meta">
+              <span class="test-name">6. Admin Access</span>
+              <span class="test-desc">Confirms admin token successfully retrieves GET /users</span>
+            </div>
+            <div class="test-status pending" id="test6Status">
+              <span>Pending</span>
+            </div>
+          </div>
+
+          <div class="test-item">
+            <div class="test-meta">
+              <span class="test-name">7. Password Masking</span>
+              <span class="test-desc">Confirms all returned user payloads exclude hash passwords</span>
+            </div>
+            <div class="test-status pending" id="test7Status">
+              <span>Pending</span>
+            </div>
+          </div>
+
+          <div class="test-item">
+            <div class="test-meta">
+              <span class="test-name">8. Critical Role Change Test</span>
+              <span class="test-desc">Validates old JWT immediately loses admin access if role changes in DB</span>
+            </div>
+            <div class="test-status pending" id="test8Status">
+              <span>Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let currentToken = localStorage.getItem('jwt_test_token') || '';
+    let currentRole = localStorage.getItem('jwt_test_role') || '';
+    let currentEmail = localStorage.getItem('jwt_test_email') || '';
+
+    // Initialize UI on load
+    window.onload = function() {
+      updateTokenUI();
+      onEndpointChange();
+    };
+
+    function updateTokenUI() {
+      const label = document.getElementById('activeTokenLabel');
+      if (currentToken) {
+        label.innerHTML = `<span style="color: var(--success)">●</span> ${currentRole.toUpperCase()} (${currentEmail})`;
+      } else {
+        label.innerHTML = `<span style="color: var(--danger)">●</span> No Token Loaded`;
+      }
+    }
+
+    function clearToken() {
+      currentToken = '';
+      currentRole = '';
+      currentEmail = '';
+      localStorage.removeItem('jwt_test_token');
+      localStorage.removeItem('jwt_test_role');
+      localStorage.removeItem('jwt_test_email');
+      updateTokenUI();
+      showResponse('Session token cleared successfully', 200);
+    }
+
+    // Quick login action
+    async function quickLogin(role) {
+      let email = '';
+      let password = '';
+
+      if (role === 'admin') {
+        email = 'adminuser@yopmail.com';
+        password = 'Admin@123';
+      } else if (role === 'manager') {
+        email = 'manageruser@yopmail.com';
+        password = 'Manager@123';
+      } else if (role === 'user') {
+        email = 'maharshi2203@gmail.com';
+        password = '220327@mA';
+      }
+
+      showResponse(`Logging in as ${role}...`, 'WAIT');
+
+      try {
+        const res = await fetch('/user/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          currentToken = data.token;
+          currentRole = data.user.role || 'user';
+          currentEmail = data.user.email;
+          localStorage.setItem('jwt_test_token', currentToken);
+          localStorage.setItem('jwt_test_role', currentRole);
+          localStorage.setItem('jwt_test_email', currentEmail);
+          updateTokenUI();
+          showResponse(data, res.status);
+        } else {
+          showResponse(data, res.status);
+        }
+      } catch (err) {
+        showResponse({ error: err.message }, 500);
+      }
+    }
+
+    // Render input fields depending on endpoint selection
+    function onEndpointChange() {
+      const endpoint = document.getElementById('endpointSelect').value;
+      const inputsDiv = document.getElementById('dynamicInputs');
+      inputsDiv.innerHTML = '';
+
+      const createFormGroup = (html) => {
+        const group = document.createElement('div');
+        group.className = 'form-group';
+        group.innerHTML = html;
+        inputsDiv.appendChild(group);
+      };
+
+      if (endpoint === 'LOGIN') {
+        createFormGroup(`
+          <label>Email Address</label>
+          <input type="email" id="input_email" class="form-control" value="adminuser@yopmail.com">
+        `);
+        createFormGroup(`
+          <label>Password</label>
+          <input type="password" id="input_password" class="form-control" value="Admin@123">
+        `);
+      } else if (endpoint === 'GET_BY_ID' || endpoint === 'UPDATE_USER' || endpoint === 'DELETE_USER' || endpoint === 'PATCH_ROLE') {
+        createFormGroup(`
+          <label>User MongoDB ID</label>
+          <input type="text" id="input_id" class="form-control" placeholder="6a7734e11ea243cb1f08abb0">
+        `);
+        
+        if (endpoint === 'UPDATE_USER') {
+          createFormGroup(`
+            <label>Update Payload (JSON Body)</label>
+            <textarea id="input_body" rows="4">{\n  "name": "Updated Name",\n  "age": 35\n}</textarea>
+          `);
+        } else if (endpoint === 'PATCH_ROLE') {
+          createFormGroup(`
+            <label>New Role Name</label>
+            <select id="input_role">
+              <option value="user">user</option>
+              <option value="manager">manager</option>
+              <option value="admin">admin</option>
+            </select>
+          `);
+        }
+      } else if (endpoint === 'GET_BY_NAME') {
+        createFormGroup(`
+          <label>Search Name (Query Parameter: name)</label>
+          <input type="text" id="input_query_name" class="form-control" value="Admin User">
+        `);
+      } else if (endpoint === 'ADD_USER') {
+        createFormGroup(`
+          <label>New User Payload (JSON Body)</label>
+          <textarea id="input_body" rows="6">{\n  "name": "John Doe",\n  "email": "johndoe@yopmail.com",\n  "password": "Password@123",\n  "age": 28,\n  "bloodGroup": "O+"\n}</textarea>
+        `);
+      } else if (endpoint === 'CREATE_ROLE') {
+        createFormGroup(`
+          <label>New Role Name</label>
+          <input type="text" id="input_role_name" class="form-control" value="supervisor">
+        `);
+      }
+    }
+
+    // Execute custom request build by the user
+    async function sendCustomRequest() {
+      const endpoint = document.getElementById('endpointSelect').value;
+      let url = '';
+      let method = 'GET';
+      let body = null;
+      let headers = {};
+
+      if (currentToken) {
+        headers['Authorization'] = `Bearer ${currentToken}`;
+      }
+
+      if (endpoint === 'LOGIN') {
+        url = '/user/login';
+        method = 'POST';
+        headers['Content-Type'] = 'application/json';
+        body = JSON.stringify({
+          email: document.getElementById('input_email').value,
+          password: document.getElementById('input_password').value
+        });
+      } else if (endpoint === 'PROFILE') {
+        url = '/user/profile';
+        method = 'GET';
+      } else if (endpoint === 'USERS') {
+        url = '/users';
+        method = 'GET';
+      } else if (endpoint === 'GET_BY_ID') {
+        const id = document.getElementById('input_id').value.trim();
+        url = `/user/${id}`;
+        method = 'GET';
+      } else if (endpoint === 'GET_BY_NAME') {
+        const name = encodeURIComponent(document.getElementById('input_query_name').value);
+        url = `/userbyname?name=${name}`;
+        method = 'GET';
+      } else if (endpoint === 'ADD_USER') {
+        url = '/user';
+        method = 'POST';
+        headers['Content-Type'] = 'application/json';
+        body = document.getElementById('input_body').value;
+      } else if (endpoint === 'UPDATE_USER') {
+        const id = document.getElementById('input_id').value.trim();
+        url = `/user/${id}`;
+        method = 'PUT';
+        headers['Content-Type'] = 'application/json';
+        body = document.getElementById('input_body').value;
+      } else if (endpoint === 'DELETE_USER') {
+        const id = document.getElementById('input_id').value.trim();
+        url = `/user/${id}`;
+        method = 'DELETE';
+      } else if (endpoint === 'PATCH_ROLE') {
+        const id = document.getElementById('input_id').value.trim();
+        const role = document.getElementById('input_role').value;
+        url = `/user/${id}/role`;
+        method = 'PATCH';
+        headers['Content-Type'] = 'application/json';
+        body = JSON.stringify({ role });
+      } else if (endpoint === 'GET_ROLES') {
+        url = '/role/get';
+        method = 'GET';
+      } else if (endpoint === 'CREATE_ROLE') {
+        url = '/role/create';
+        method = 'POST';
+        headers['Content-Type'] = 'application/json';
+        body = JSON.stringify({ name: document.getElementById('input_role_name').value });
+      }
+
+      showResponse('Executing request...', 'WAIT');
+
+      try {
+        const options = { method, headers };
+        if (body) options.body = body;
+
+        const res = await fetch(url, options);
+        let data;
+        try {
+          data = await res.json();
+        } catch {
+          data = { error: 'Invalid JSON response from server' };
+        }
+        
+        // If login succeeded, load the token automatically
+        if (endpoint === 'LOGIN' && data.success) {
+          currentToken = data.token;
+          currentRole = data.user.role || 'user';
+          currentEmail = data.user.email;
+          localStorage.setItem('jwt_test_token', currentToken);
+          localStorage.setItem('jwt_test_role', currentRole);
+          localStorage.setItem('jwt_test_email', currentEmail);
+          updateTokenUI();
+        }
+
+        showResponse(data, res.status);
+      } catch (err) {
+        showResponse({ error: err.message }, 500);
+      }
+    }
+
+    function showResponse(data, status) {
+      const viewer = document.getElementById('jsonResponse');
+      const statusLabel = document.getElementById('responseStatus');
+
+      if (status === 'WAIT') {
+        statusLabel.className = 'response-status warning';
+        statusLabel.innerText = 'SENDING...';
+        viewer.innerText = 'Connecting to server...';
+        return;
+      }
+
+      statusLabel.innerText = `STATUS: ${status}`;
+      if (status >= 200 && status < 300) {
+        statusLabel.className = 'response-status success';
+      } else if (status >= 400 && status < 500) {
+        statusLabel.className = 'response-status error';
+      } else {
+        statusLabel.className = 'response-status warning';
+      }
+
+      viewer.innerText = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    }
+
+    // Automation Suite Logic
+    const setTestStatus = (id, state, text) => {
+      const label = document.getElementById(id);
+      label.className = `test-status ${state}`;
+      
+      let icon = '';
+      if (state === 'passed') {
+        icon = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+      } else if (state === 'failed') {
+        icon = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+      } else if (state === 'running') {
+        icon = `<span>⚡</span>`;
+      }
+      
+      label.innerHTML = `${icon} <span>${text}</span>`;
+    };
+
+    function resetSecurityTestSuite() {
+      for (let i = 1; i <= 8; i++) {
+        setTestStatus(`test${i}Status`, 'pending', 'Pending');
+      }
+    }
+
+    async function runSecurityTestSuite() {
+      resetSecurityTestSuite();
+
+      // Helper for clean fetches
+      const apiFetch = async (url, method, token, body = null) => {
+        const headers = {};
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        if (body) headers['Content-Type'] = 'application/json';
+        const opts = { method, headers };
+        if (body) opts.body = JSON.stringify(body);
+        return await fetch(url, opts);
+      };
+
+      // ────────────────────────────────────────────────────────────────────────
+      // Test 1: No Token Access
+      // ────────────────────────────────────────────────────────────────────────
+      setTestStatus('test1Status', 'running', 'Testing...');
+      try {
+        const res = await apiFetch('/users', 'GET', null);
+        if (res.status === 401) {
+          setTestStatus('test1Status', 'passed', 'Rejected (401)');
+        } else {
+          setTestStatus('test1Status', 'failed', `Bypassed (${res.status})`);
+        }
+      } catch {
+        setTestStatus('test1Status', 'failed', 'Error');
+      }
+
+      // ────────────────────────────────────────────────────────────────────────
+      // Test 2: Invalid Token Signature
+      // ────────────────────────────────────────────────────────────────────────
+      setTestStatus('test2Status', 'running', 'Testing...');
+      try {
+        const res = await apiFetch('/users', 'GET', 'invalid-token-signature');
+        if (res.status === 401) {
+          setTestStatus('test2Status', 'passed', 'Rejected (401)');
+        } else {
+          setTestStatus('test2Status', 'failed', `Bypassed (${res.status})`);
+        }
+      } catch {
+        setTestStatus('test2Status', 'failed', 'Error');
+      }
+
+      // ────────────────────────────────────────────────────────────────────────
+      // Test 3: User Role Separation
+      // ────────────────────────────────────────────────────────────────────────
+      setTestStatus('test3Status', 'running', 'Testing...');
+      try {
+        // First login as user
+        const loginRes = await apiFetch('/user/login', 'POST', null, {
+          email: 'maharshi2203@gmail.com',
+          password: '220327@mA'
+        });
+        const loginData = await loginRes.json();
+        if (loginData.success) {
+          const res = await apiFetch('/users', 'GET', loginData.token);
+          if (res.status === 403) {
+            setTestStatus('test3Status', 'passed', 'Rejected (403)');
+          } else {
+            setTestStatus('test3Status', 'failed', `Bypassed (${res.status})`);
+          }
+        } else {
+          setTestStatus('test3Status', 'failed', 'User login failed');
+        }
+      } catch {
+        setTestStatus('test3Status', 'failed', 'Error');
+      }
+
+      // ────────────────────────────────────────────────────────────────────────
+      // Test 4: Manager Role Separation
+      // ────────────────────────────────────────────────────────────────────────
+      setTestStatus('test4Status', 'running', 'Testing...');
+      try {
+        const loginRes = await apiFetch('/user/login', 'POST', null, {
+          email: 'manageruser@yopmail.com',
+          password: 'Manager@123'
+        });
+        const loginData = await loginRes.json();
+        if (loginData.success) {
+          const res = await apiFetch('/users', 'GET', loginData.token);
+          if (res.status === 403) {
+            setTestStatus('test4Status', 'passed', 'Rejected (403)');
+          } else {
+            setTestStatus('test4Status', 'failed', `Bypassed (${res.status})`);
+          }
+        } else {
+          setTestStatus('test4Status', 'failed', 'Manager login failed');
+        }
+      } catch {
+        setTestStatus('test4Status', 'failed', 'Error');
+      }
+
+      // ────────────────────────────────────────────────────────────────────────
+      // Test 5: Manager Scoped Reading (Access GET /user/:id)
+      // ────────────────────────────────────────────────────────────────────────
+      setTestStatus('test5Status', 'running', 'Testing...');
+      try {
+        const loginRes = await apiFetch('/user/login', 'POST', null, {
+          email: 'manageruser@yopmail.com',
+          password: 'Manager@123'
+        });
+        const loginData = await loginRes.json();
+        if (loginData.success) {
+          // fetch manager's own details as test
+          const res = await apiFetch(`/user/${loginData.user.id}`, 'GET', loginData.token);
+          if (res.status === 200) {
+            setTestStatus('test5Status', 'passed', 'Allowed (200)');
+          } else {
+            setTestStatus('test5Status', 'failed', `Rejected (${res.status})`);
+          }
+        } else {
+          setTestStatus('test5Status', 'failed', 'Manager login failed');
+        }
+      } catch {
+        setTestStatus('test5Status', 'failed', 'Error');
+      }
+
+      // ────────────────────────────────────────────────────────────────────────
+      // Test 6: Admin Access
+      // ────────────────────────────────────────────────────────────────────────
+      setTestStatus('test6Status', 'running', 'Testing...');
+      try {
+        const loginRes = await apiFetch('/user/login', 'POST', null, {
+          email: 'adminuser@yopmail.com',
+          password: 'Admin@123'
+        });
+        const loginData = await loginRes.json();
+        if (loginData.success) {
+          const res = await apiFetch('/users', 'GET', loginData.token);
+          if (res.status === 200) {
+            setTestStatus('test6Status', 'passed', 'Allowed (200)');
+          } else {
+            setTestStatus('test6Status', 'failed', `Rejected (${res.status})`);
+          }
+        } else {
+          setTestStatus('test6Status', 'failed', 'Admin login failed');
+        }
+      } catch {
+        setTestStatus('test6Status', 'failed', 'Error');
+      }
+
+      // ────────────────────────────────────────────────────────────────────────
+      // Test 7: Password Masking
+      // ────────────────────────────────────────────────────────────────────────
+      setTestStatus('test7Status', 'running', 'Testing...');
+      try {
+        const loginRes = await apiFetch('/user/login', 'POST', null, {
+          email: 'adminuser@yopmail.com',
+          password: 'Admin@123'
+        });
+        const loginData = await loginRes.json();
+        const res = await apiFetch('/users', 'GET', loginData.token);
+        const usersData = await res.json();
+        
+        let passwordLeaked = false;
+        if (usersData.data && Array.isArray(usersData.data)) {
+          for (let u of usersData.data) {
+            if (u.password || u.passwordHash) {
+              passwordLeaked = true;
+              break;
+            }
+          }
+        }
+        
+        if (!passwordLeaked) {
+          setTestStatus('test7Status', 'passed', 'Masked (None Leaked)');
+        } else {
+          setTestStatus('test7Status', 'failed', 'Leaks Password Hash!');
+        }
+      } catch {
+        setTestStatus('test7Status', 'failed', 'Error');
+      }
+
+      // ────────────────────────────────────────────────────────────────────────
+      // Test 8: Critical Role Change Test
+      // ────────────────────────────────────────────────────────────────────────
+      setTestStatus('test8Status', 'running', 'Testing...');
+      try {
+        // Step A: Login as admin
+        const adminLogin = await apiFetch('/user/login', 'POST', null, {
+          email: 'adminuser@yopmail.com',
+          password: 'Admin@123'
+        });
+        const adminData = await adminLogin.json();
+        
+        // Step B: Login as manager to test
+        const managerLogin = await apiFetch('/user/login', 'POST', null, {
+          email: 'manageruser@yopmail.com',
+          password: 'Manager@123'
+        });
+        const managerData = await managerLogin.json();
+        const managerToken = managerData.token;
+        const managerId = managerData.user.id;
+
+        // Step C: Admin changes manager role -> "user"
+        await apiFetch(`/user/${managerId}/role`, 'PATCH', adminData.token, { role: 'user' });
+
+        // Step D: Try using manager token for scoped read -> should fail now (role in token is stale, DB is source of truth)
+        const checkRes = await apiFetch(`/user/${managerId}`, 'GET', managerToken);
+
+        // Step E: RESTORE manager role so system works next run
+        await apiFetch(`/user/${managerId}/role`, 'PATCH', adminData.token, { role: 'manager' });
+
+        if (checkRes.status === 403) {
+          setTestStatus('test8Status', 'passed', 'Stale Token Rejected (403)');
+        } else {
+          setTestStatus('test8Status', 'failed', `Stale Token Allowed (${checkRes.status})`);
+        }
+      } catch {
+        setTestStatus('test8Status', 'failed', 'Error');
+      }
+    }
+  </script>
+</body>
+</html>

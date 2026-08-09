@@ -1,8 +1,30 @@
-const router = require("express").Router()
-const roleController = require("../controllers/RoleController")
-const zodMiddleware = require("../middleware/ZodMiddleware")
+const router = require("express").Router();
+const roleController = require("../controllers/RoleController");
+const authMiddleware = require("../middleware/AuthMiddleware");
+const authorizeRoles = require("../middleware/RoleMiddleware");
 
-router.post("/create",roleController.createRole)
+/**
+ * POST /role/create
+ * Create a new role document.
+ * Access: admin only — role creation must be tightly controlled.
+ */
+router.post(
+  "/create",
+  authMiddleware,
+  authorizeRoles("admin"),
+  roleController.createRole
+);
 
-router.get("/get",roleController.getAllRoles)
-module.exports = router
+/**
+ * GET /role/get
+ * List all available roles.
+ * Access: manager | admin
+ */
+router.get(
+  "/get",
+  authMiddleware,
+  authorizeRoles("manager", "admin"),
+  roleController.getAllRoles
+);
+
+module.exports = router;

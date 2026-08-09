@@ -1,31 +1,52 @@
+require("dotenv").config();
 
-require("dotenv").config()
+// ─────────────────────────────────────────────────────────────────────────────
+// STARTUP: Environment variable validation
+// Fail immediately if critical secrets are missing — never start with defaults.
+// ─────────────────────────────────────────────────────────────────────────────
+const REQUIRED_ENV_VARS = ["JWT_SECRET", "MONGODB_URI"];
+
+const missingVars = REQUIRED_ENV_VARS.filter((key) => !process.env[key]);
+if (missingVars.length > 0) {
+  console.error(
+    `❌ FATAL: Missing required environment variables: ${missingVars.join(", ")}\n` +
+    `   Copy .env.example to .env and fill in the values.`
+  );
+  process.exit(1);
+}
+
+if (process.env.JWT_SECRET.length < 16) {
+  console.warn(
+    "⚠️  WARNING: JWT_SECRET is very short. Use a long, random string (32+ characters) in production."
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Express app setup
+// ─────────────────────────────────────────────────────────────────────────────
 const express = require("express");
-
 const app = express();
-const dbConnection = require("./src/utils/DBConnection")
-dbConnection()
-app.use(express.json())
 
-app.use((err, req, res, next) => {
-  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
-    return res.status(400).json({
-      message: "Invalid JSON body",
-      error: err.message,
-      hint: "In Postman use Body > raw > JSON and send valid JSON, or use form-data when uploading profilepic."
-    })
-  }
-  next(err)
-})
+// Connect to MongoDB
+const dbConnection = require("./src/utils/DBConnection");
+dbConnection();
 
-const userRoutes = require("./src/routes/UserRoutes")
-app.use(userRoutes)
+// Parse incoming JSON bodies
+app.use(express.json());
 
-const roleRoutes = require("./src/routes/RoleRoutes")
-app.use("/role",roleRoutes)
+// ─────────────────────────────────────────────────────────────────────────────
+// Routes
+// ─────────────────────────────────────────────────────────────────────────────
+const userRoutes = require("./src/routes/UserRoutes");
+app.use(userRoutes);
 
-const PORT = process.env.PORT || 3000
+const roleRoutes = require("./src/routes/RoleRoutes");
+app.use("/role", roleRoutes);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Start server
+// ─────────────────────────────────────────────────────────────────────────────
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`server started on port ${PORT}`);
+  console.log(`🚀 Server started on port ${PORT}`);
 });
-

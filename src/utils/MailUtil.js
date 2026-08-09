@@ -7,7 +7,7 @@ const mailsend = async(to,subject,text)=>{
         service:"gmail",
         auth:{
             user:process.env.EMAIL_ID,
-            pass:process.env.EMAIL_PASS
+            pass:process.env.EMAIL_PASS //gmail password -->app password
         }
     })
 
@@ -23,3 +23,4 @@ const mailsend = async(to,subject,text)=>{
 }
 
 module.exports = mailsend
+//mailsend("samir.vithlani83955@gmail.com","test","hi samir")

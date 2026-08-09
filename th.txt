@@ -325,4 +325,92 @@ live buckets[cloud] ---> chepe , fast realible
 multer:
 
 
+AUTH module:
+
+register: 
+    password encrypted
+login:
+    email,password:
+    match: -->
+    retrun token
+
+
+zomato ->google map api purchase:
+100 token --->
+google -->???? --->api req -->zomato ???
+track 100?
+
+
+Navratri: online platform -->[name:sujal,email,...,bloodgroup...]
+ticket no: --> represent sujal
+
+pass -->sujal  --->ticket no 
+hansal ---> entry???
+
+Netflix ---> email pass  ---> token
+
+X persion --->email -pass -->tooken
+
+Bearer Token
+
+outh2 secu:
+
+
+jwt token
+json web token
+
+npm i jsonwebtoken
+
+how to make api secure:
+
+authenticated user api call:
+
+register user: api-->
+login -->token
+every api call -->token --? verify
+
+
+req.body
+req.query
+req.params
+req.headers
+
+
+
+
+impl flow:
+package instal
+npm i jsonwebtoken
+
+login api -->token generate
+
+check in postman.
+
+
+auth middleware:
+-->
+apply auth middlware in get users api --->[userRoutes]
+
+check again in postman
+apply expiresin token and test it..
+
+
+
+
+create 2 new user:
+1)with manager role
+2)with ADMIN role
+
+
+users api is now accessing by all roles
+
+--->admin token ??? api access
+
+
+
+check user routes: =>param middleware...
+//auth middleware decoded --{object} ---> id -->db check -->role -->admin
+
+
+
 

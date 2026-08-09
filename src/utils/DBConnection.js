@@ -1,17 +1,21 @@
-const mongoose = require("mongoose")
+const mongoose = require("mongoose");
+require("dotenv").config();
 
+const dbConnection = async () => {
+  const mongoUri = process.env.MONGODB_URI;
 
-const dbConnection = ()=>{
+  if (!mongoUri) {
+    console.error("❌ FATAL: MONGODB_URI environment variable is not set.");
+    process.exit(1);
+  }
 
-    const mongoUri = process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/node_weekend_2_2026"
+  try {
+    await mongoose.connect(mongoUri);
+    console.log("✅ Database connected:", mongoUri.replace(/\/\/.*@/, "//***@")); // mask credentials if any
+  } catch (err) {
+    console.error("❌ Database connection failed:", err.message);
+    process.exit(1);
+  }
+};
 
-    mongoose.connect(mongoUri).then(()=>{
-        console.log("database connected..")
-    }).catch((err)=>{
-        console.log("error in database connection")
-        console.log("Make sure MongoDB is running locally or set MONGODB_URI in .env")
-        console.log(err.message)
-    })
-
-}
-module.exports = dbConnection
+module.exports = dbConnection;

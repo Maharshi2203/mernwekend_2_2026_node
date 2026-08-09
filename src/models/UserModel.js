@@ -33,6 +33,11 @@ const userSchema = new Schema({
     },
     profilePic:{
         type:String
+    },
+    notificationStatus:{
+        type:String,
+        enum:["sent","pending"],
+        default:"pending"
     }
 })
 

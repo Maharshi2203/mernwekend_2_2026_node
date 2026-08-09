@@ -8,6 +8,7 @@ const UserValidationSchema = zod.object({
     hobbies:zod.array(zod.string()),
     age:zod.number().min(18,"age must be at least 18").max(60,"age must be at most 60"),
     bloodGroup:zod.enum(["A+","A-","B+","B-","O+","O-"]),
-    roleId:zod.string()
+    roleId:zod.string().optional(),
+    notificationStatus:zod.enum(["sent","pending"]).optional()
 })
 module.exports = UserValidationSchema

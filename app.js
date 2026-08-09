@@ -17,7 +17,7 @@ if (missingVars.length > 0) {
 
 if (process.env.JWT_SECRET.length < 16) {
   console.warn(
-    "⚠️  WARNING: JWT_SECRET is very short. Use a long, random string (32+ characters) in production."
+    "WARNING: JWT_SECRET is very short. Use a long, random string (32+ characters) in production."
   );
 }
 
@@ -29,7 +29,15 @@ const app = express();
 
 // Connect to MongoDB
 const dbConnection = require("./src/utils/DBConnection");
-dbConnection();
+const { initBackupCron } = require("./src/utils/backupScheduler");
+const { initNotificationCron } = require("./src/utils/notificationScheduler");
+
+dbConnection().then(() => {
+  // Initialize Daily 2 PM Database Backup Cron Job
+  initBackupCron();
+  // Initialize Every Minute Notification Status Update Cron Job
+  initNotificationCron();
+});
 
 // Parse incoming JSON bodies
 app.use(express.json());
@@ -48,5 +56,5 @@ app.use("/role", roleRoutes);
 // ─────────────────────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`🚀 Server started on port ${PORT}`);
+  console.log(` Server started on port ${PORT}`);
 });
